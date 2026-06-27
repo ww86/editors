@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editor & IDE Comparison Matrix</title>
+    <style>
+        /* CSS Variables for Light/Dark Mode and Theme Colors */
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #111827;
+            --border-color: #e5e7eb;
+            --th-bg: #f9fafb;
+            --th-hover: #f3f4f6;
+            --row-hover: #f9fafb;
+            --link-color: #2563eb;
+            --link-hover: #1d4ed8;
+            
+            /* Badge Colors */
+            --badge-green-bg: #d1fae5; --badge-green-text: #065f46;
+            --badge-emerald-bg: #a7f3d0; --badge-emerald-text: #065f46;
+            --badge-yellow-bg: #fef3c7; --badge-yellow-text: #92400e;
+            --badge-red-bg: #fee2e2; --badge-red-text: #991b1b;
+            --badge-blue-bg: #dbeafe; --badge-blue-text: #1e40af;
+            --badge-gray-bg: #f3f4f6; --badge-gray-text: #374151;
+            --badge-teal-bg: #ccfbf1; --badge-teal-text: #115e59;
+            --badge-purple-bg: #f3e8ff; --badge-purple-text: #6b21a8;
+            --badge-indigo-bg: #e0e7ff; --badge-indigo-text: #3730a3;
+
+            /* OS Specific Badge Colors (Light Mode) */
+            --badge-win-bg: #eff6ff; --badge-win-text: #1e40af;
+            --badge-mac-bg: #f3f4f6; --badge-mac-text: #1f2937;
+            --badge-linux-bg: #fff7ed; --badge-linux-text: #c2410c;
+            --badge-web-bg: #ecfdf5; --badge-web-text: #047857;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-color: #111827;
+                --text-color: #f9fafb;
+                --border-color: #374151;
+                --th-bg: #1f2937;
+                --th-hover: #374151;
+                --row-hover: #1f2937;
+                --link-color: #60a5fa;
+                --link-hover: #93c5fd;
+
+                /* Dark Mode Badge Colors */
+                --badge-green-bg: rgba(16, 185, 129, 0.2); --badge-green-text: #34d399;
+                --badge-emerald-bg: rgba(5, 150, 105, 0.2); --badge-emerald-text: #10b981;
+                --badge-yellow-bg: rgba(245, 158, 11, 0.2); --badge-yellow-text: #fbbf24;
+                --badge-red-bg: rgba(239, 68, 68, 0.2); --badge-red-text: #f87171;
+                --badge-blue-bg: rgba(59, 130, 246, 0.2); --badge-blue-text: #60a5fa;
+                --badge-gray-bg: rgba(107, 114, 128, 0.3); --badge-gray-text: #d1d5db;
+                --badge-teal-bg: rgba(20, 184, 166, 0.2); --badge-teal-text: #2dd4bf;
+                --badge-purple-bg: rgba(168, 85, 247, 0.2); --badge-purple-text: #c084fc;
+                --badge-indigo-bg: rgba(99, 102, 241, 0.2); --badge-indigo-text: #818cf8;
+
+                /* OS Specific Badge Colors (Dark Mode) */
+                --badge-win-bg: rgba(59, 130, 246, 0.15); --badge-win-text: #93c5fd;
+                --badge-mac-bg: rgba(156, 163, 175, 0.15); --badge-mac-text: #e5e7eb;
+                --badge-linux-bg: rgba(249, 115, 22, 0.15); --badge-linux-text: #fdba74;
+                --badge-web-bg: rgba(16, 185, 129, 0.15); --badge-web-text: #6ee7b7;
+            }
+        }
+
+        /* Base Resets */
+        * { box-sizing: border-box; }
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow: hidden;
+        }
+
+        /* Layout Container */
+        .table-container {
+            height: 100vh;
+            width: 100vw;
+            overflow: auto;
+        }
+
+        /* Table Styling */
+        table {
+			table-layout: fixed;
+            width: 99%;
+            border-collapse: collapse;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        th, td {
+            padding: 2px 8px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: left;
+        }
+
+        th {
+            position: sticky;
+            top: 0;
+            background-color: var(--th-bg);
+            font-weight: 600;
+            z-index: 10;
+            user-select: none;
+            box-shadow: 0 1px 0 var(--border-color);
+        }
+
+        th.sortable:hover { background-color: var(--th-hover); }
+
+        tbody tr:hover { background-color: var(--row-hover); }
+
+        /* Elements inside cells */
+        .app-name { font-weight: 600; }
+        .url-cell { max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+        a { color: var(--link-color); text-decoration: none; display: block; width: 100%; overflow: hidden; text-overflow: ellipsis; }
+        a:hover { color: var(--link-hover); text-decoration: underline; }
+
+        .font-mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .font-mono { color: #9ca3af; }
+        }
+
+        /* Badges & Badge Layout */
+        .badge-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .bg-green { background-color: var(--badge-green-bg); color: var(--badge-green-text); }
+        .bg-emerald { background-color: var(--badge-emerald-bg); color: var(--badge-emerald-text); }
+        .bg-yellow { background-color: var(--badge-yellow-bg); color: var(--badge-yellow-text); }
+        .bg-red { background-color: var(--badge-red-bg); color: var(--badge-red-text); }
+        .bg-blue { background-color: var(--badge-blue-bg); color: var(--badge-blue-text); }
+        .bg-gray { background-color: var(--badge-gray-bg); color: var(--badge-gray-text); }
+        .bg-teal { background-color: var(--badge-teal-bg); color: var(--badge-teal-text); }
+        .bg-purple { background-color: var(--badge-purple-bg); color: var(--badge-purple-text); }
+        .bg-indigo { background-color: var(--badge-indigo-bg); color: var(--badge-indigo-text); }
+
+        /* OS Specific Badge Classes */
+        .badge-win { background-color: var(--badge-win-bg); color: var(--badge-win-text); }
+        .badge-mac { background-color: var(--badge-mac-bg); color: var(--badge-mac-text); }
+        .badge-linux { background-color: var(--badge-linux-bg); color: var(--badge-linux-text); }
+        .badge-web { background-color: var(--badge-web-bg); color: var(--badge-web-text); }
+
+        /* Icons & Headers */
+        .sort-header-content {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .header-label { cursor: pointer; display: flex; align-items: center; gap: 4px; flex-grow: 1; }
+        
+        .icon-btn {
+            width: 14px;
+            height: 14px;
+            opacity: 0.2;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.2s, color 0.2s;
+        }
+
+        th:hover .icon-btn { opacity: 0.6; }
+        
+        /* Sorting state */
+        th.sorted-asc .sort-icon { opacity: 1; transform: rotate(180deg); color: var(--link-color); }
+        th.sorted-desc .sort-icon { opacity: 1; transform: rotate(0deg); color: var(--link-color); }
+        
+        /* Filtering state */
+        .filter-icon:hover { opacity: 1; color: var(--link-color); }
+        .filter-icon.active { opacity: 1; color: var(--link-color); }
+
+        /* Filter Panel */
+        .filter-panel {
+            position: absolute;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            min-width: 180px;
+            max-height: 320px;
+            overflow-y: auto;
+            font-size: 13px;
+            font-weight: normal;
+        }
+        @media (prefers-color-scheme: dark) {
+            .filter-panel { box-shadow: 0 4px 12px rgba(0,0,0,0.6); }
+        }
+        .filter-panel-header {
+            font-weight: 600;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .filter-actions {
+            display: flex;
+            gap: 8px;
+            font-size: 11px;
+        }
+        .filter-action-link {
+            color: var(--link-color);
+            cursor: pointer;
+            text-decoration: underline;
+            user-select: none;
+        }
+        .filter-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 0;
+            cursor: pointer;
+        }
+        .filter-label input { cursor: pointer; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); border-left: 1px solid var(--border-color); border-top: 1px solid var(--border-color); }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; border: 2px solid var(--bg-color); }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        @media (prefers-color-scheme: dark) {
+            ::-webkit-scrollbar-thumb { background: #4b5563; }
+            ::-webkit-scrollbar-thumb:hover { background: #6b7280; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr id="table-head">
+                    <!-- Headers injected by JS -->
+                </tr>
+            </thead>
+            <tbody id="table-body">
+                <!-- Rows injected by JS -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // Data Store (Expanded tools & modernized classification logic)
+        const toolsData = [
+            { id: 1, name: "VS Code", url: "https://code.visualstudio.com/", type: ["Code Editor", "Text Editor"], license: "Open Source (MIT core)", os: ["Win", "Mac", "Linux"], layout: "Split, Dockable panels", syntax: "Built-in", gui: "Electron", plugins: "Massive", weightLabel: "Medium", weightScore: 3, launch: 2015, updated: "2026-05", status: "Active" },
+            { id: 2, name: "IntelliJ IDEA", url: "https://www.jetbrains.com/idea/", type: ["IDE", "Code Editor"], license: "Proprietary / Open (CE)", os: ["Win", "Mac", "Linux"], layout: "Highly customizable dock", syntax: "Built-in", gui: "Java Swing", plugins: "Rich", weightLabel: "Heavy", weightScore: 4, launch: 2001, updated: "2026-04", status: "Active" },
+            { id: 3, name: "Sublime Text", url: "https://www.sublimetext.com/", type: ["Code Editor", "Text Editor"], license: "Proprietary", os: ["Win", "Mac", "Linux"], layout: "Split panes", syntax: "Built-in", gui: "Custom (C++)", plugins: "Moderate", weightLabel: "Light", weightScore: 2, launch: 2008, updated: "2025-11", status: "Active" },
+            { id: 4, name: "Neovim", url: "https://neovim.io/", type: ["Text Editor", "Code Editor"], license: "Open Source", os: ["Win", "Mac", "Linux"], layout: "Terminal splits / GUI", syntax: "Built-in", gui: "Terminal / Custom", plugins: "Rich (Lua)", weightLabel: "Very Light", weightScore: 1, launch: 2015, updated: "2026-06", status: "Active" },
+            { id: 5, name: "Visual Studio", url: "https://visualstudio.microsoft.com/", type: ["IDE", "Code Editor"], license: "Proprietary", os: ["Win", "Mac"], layout: "Complex docking", syntax: "Built-in", gui: "WPF / Native", plugins: "Rich", weightLabel: "Heavy", weightScore: 4, launch: 1997, updated: "2026-05", status: "Active" },
+            { id: 6, name: "Zed", url: "https://zed.dev/", type: ["Code Editor", "Text Editor"], license: "Open Source", os: ["Mac", "Linux", "Win"], layout: "Split panes", syntax: "Built-in", gui: "GPUI (Rust)", plugins: "Growing", weightLabel: "Light", weightScore: 2, launch: 2024, updated: "2026-06", status: "Active" },
+            { id: 7, name: "Microsoft Word", url: "https://www.microsoft.com/microsoft-365/word", type: ["Word Processor"], license: "Proprietary", os: ["Win", "Mac", "Web"], layout: "Ribbon, Fixed", syntax: "None", gui: "Native / Web", plugins: "Moderate", weightLabel: "Heavy", weightScore: 4, launch: 1983, updated: "2026-06", status: "Active" },
+            { id: 8, name: "Google Docs", url: "https://docs.google.com/", type: ["Word Processor", "Collaborative Editor"], license: "Proprietary (Free)", os: ["Web"], layout: "Fixed, Minimal toolbar", syntax: "None", gui: "Web (Canvas/HTML)", plugins: "Moderate", weightLabel: "Medium", weightScore: 3, launch: 2006, updated: "2026-06", status: "Active" },
+            { id: 9, name: "LibreOffice Writer", url: "https://www.libreoffice.org/", type: ["Word Processor"], license: "Open Source", os: ["Win", "Mac", "Linux"], layout: "Standard toolbars", syntax: "None", gui: "VCL", plugins: "Moderate", weightLabel: "Medium", weightScore: 3, launch: 2011, updated: "2026-05", status: "Active" },
+            { id: 10, name: "Notepad++", url: "https://notepad-plus-plus.org/", type: ["Text Editor", "Code Editor"], license: "Open Source", os: ["Win"], layout: "Tabbed, Split", syntax: "Built-in", gui: "Win32 API", plugins: "Rich", weightLabel: "Very Light", weightScore: 1, launch: 2003, updated: "2026-04", status: "Active" },
+            { id: 11, name: "Cursor", url: "https://cursor.sh/", type: ["Code Editor", "Text Editor", "IDE"], license: "Proprietary", os: ["Win", "Mac", "Linux"], layout: "Split, Dockable panels", syntax: "Built-in", gui: "Electron", plugins: "Massive (VS Code)", weightLabel: "Medium", weightScore: 3, launch: 2023, updated: "2026-06", status: "Active" },
+            { id: 12, name: "Atom", url: "https://atom-editor.cc/", type: ["Code Editor", "Text Editor"], license: "Open Source", os: ["Win", "Mac", "Linux"], layout: "Split panes", syntax: "Built-in", gui: "Electron", plugins: "Rich (Legacy)", weightLabel: "Medium", weightScore: 3, launch: 2014, updated: "2022-12", status: "Halted" },
+            { id: 13, name: "Eclipse", url: "https://eclipseide.org/", type: ["IDE", "Code Editor"], license: "Open Source", os: ["Win", "Mac", "Linux"], layout: "Perspectives/Docking", syntax: "Built-in", gui: "SWT (Java)", plugins: "Massive", weightLabel: "Heavy", weightScore: 4, launch: 2001, updated: "2026-03", status: "Active" },
+            { id: 14, name: "Emacs", url: "https://www.gnu.org/software/emacs/", type: ["Text Editor", "Code Editor", "IDE"], license: "Open Source", os: ["Win", "Mac", "Linux"], layout: "Windows/Frames", syntax: "Built-in", gui: "Custom / Terminal", plugins: "Massive", weightLabel: "Light", weightScore: 2, launch: 1976, updated: "2025-09", status: "Active" },
+            { id: 15, name: "Fleet", url: "https://www.jetbrains.com/fleet/", type: ["Code Editor", "IDE"], license: "Proprietary", os: ["Win", "Mac", "Linux"], layout: "Dockable panels", syntax: "Built-in", gui: "Skia (JVM)", plugins: "Growing", weightLabel: "Medium", weightScore: 3, launch: 2022, updated: "2026-05", status: "Active" },
+            { id: 16, name: "Vim", url: "https://www.vim.org/", type: ["Text Editor", "Code Editor"], license: "Open Source", os: ["Win", "Mac", "Linux"], layout: "Terminal splits", syntax: "Built-in", gui: "Terminal", plugins: "Rich (Vimscript)", weightLabel: "Very Light", weightScore: 1, launch: 1991, updated: "2026-01", status: "Active" },
+            { id: 17, name: "Xcode", url: "https://developer.apple.com/xcode/", type: ["IDE", "Code Editor"], license: "Proprietary", os: ["Mac"], layout: "Dockable panels", syntax: "Built-in", gui: "Native (macOS)", plugins: "Minimal", weightLabel: "Heavy", weightScore: 4, launch: 2003, updated: "2026-06", status: "Active" },
+            { id: 18, name: "WebStorm", url: "https://www.jetbrains.com/webstorm/", type: ["IDE", "Code Editor"], license: "Proprietary", os: ["Win", "Mac", "Linux"], layout: "Highly customizable dock", syntax: "Built-in", gui: "Java Swing", plugins: "Rich", weightLabel: "Heavy", weightScore: 4, launch: 2010, updated: "2026-04", status: "Active" },
+            { id: 19, name: "Obsidian", url: "https://obsidian.md/", type: ["Markdown Editor", "Text Editor"], license: "Proprietary (Free/Personal)", os: ["Win", "Mac", "Linux"], layout: "Dockable panels, Canvas", syntax: "Built-in", gui: "Electron", plugins: "Rich", weightLabel: "Medium", weightScore: 3, launch: 2020, updated: "2026-06", status: "Active" },
+            { id: 20, name: "Typora", url: "https://typora.io/", type: ["Markdown Editor", "Text Editor", "Word Processor"], license: "Proprietary", os: ["Win", "Mac", "Linux"], layout: "Minimal panel", syntax: "Built-in", gui: "Electron", plugins: "None", weightLabel: "Light", weightScore: 2, launch: 2015, updated: "2026-04", status: "Active" },
+
+            
+            { id: 23, name: "TextMate", url: "https://macromates.com/", type: ["Text Editor", "Code Editor"], license: "Open Source", os: ["Mac"], layout: "Standard toolbars", syntax: "Built-in", gui: "Native (Cocoa)", plugins: "Moderate", weightLabel: "Light", weightScore: 2, launch: 2004, updated: "2025-10", status: "Active" },
+            { id: 24, name: "Kate", url: "https://kate-editor.org/", type: ["Text Editor", "Code Editor"], license: "Open Source", os: ["Win", "Mac", "Linux"], layout: "Split, Dockable panels", syntax: "Built-in", gui: "Qt (KDE)", plugins: "Rich", weightLabel: "Light", weightScore: 2, launch: 2001, updated: "2026-05", status: "Active" },
+            { id: 25, name: "Nova", url: "https://nova.app/", type: ["Code Editor", "IDE"], license: "Proprietary", os: ["Mac"], layout: "Split, Dockable panels", syntax: "Built-in", gui: "Native (Cocoa)", plugins: "Growing", weightLabel: "Light", weightScore: 2, launch: 2020, updated: "2026-05", status: "Active" },
+            { id: 26, name: "Overleaf", url: "https://www.overleaf.com/", type: ["LaTeX Editor", "Collaborative Editor", "Text Editor"], license: "Proprietary (Free core)", os: ["Web"], layout: "Split Code/PDF", syntax: "Built-in", gui: "Web (React)", plugins: "Minimal", weightLabel: "Medium", weightScore: 3, launch: 2012, updated: "2026-06", status: "Active" },
+            { id: 27, name: "Geany", url: "https://www.geany.org/", type: ["Code Editor", "IDE", "Text Editor"], license: "Open Source", os: ["Win", "Mac", "Linux"], layout: "Sidebar / Terminal split", syntax: "Built-in", gui: "GTK", plugins: "Moderate", weightLabel: "Very Light", weightScore: 1, launch: 2005, updated: "2026-03", status: "Active" },
+            { id: 28, name: "Scrivener", url: "https://www.literatureandlatte.com/", type: ["Word Processor"], license: "Proprietary", os: ["Win", "Mac"], layout: "Multi-pane Outliner", syntax: "None", gui: "Qt (Win) / Cocoa (Mac)", plugins: "None", weightLabel: "Medium", weightScore: 3, launch: 2007, updated: "2026-02", status: "Active" },
+            { id: 29, name: "Micro", url: "https://micro-editor.github.io/", type: ["Text Editor", "Code Editor"], license: "Open Source", os: ["Win", "Mac", "Linux"], layout: "Terminal splits", syntax: "Built-in", gui: "Terminal", plugins: "Moderate", weightLabel: "Very Light", weightScore: 1, launch: 2016, updated: "2026-05", status: "Active" },
+			{ id: 30, name: "Helix", url: "https://helix-editor.com/", type: ["Text Editor", "Code Editor"], license: "Open Source", os: ["Win", "Mac", "Linux"], layout: "Terminal splits", syntax: "Built-in", gui: "Terminal", plugins: "None", weightLabel: "Very Light", weightScore: 1, launch: 2021, updated: "2026-05", status: "Active" },
+			{ id: 31, name: "CLion", url: "https://www.jetbrains.com/clion/", type: ["IDE", "Code Editor"], license: "Proprietary", os: ["Win", "Mac", "Linux"], layout: "Highly customizable dock", syntax: "Built-in", gui: "Java Swing", plugins: "Rich", weightLabel: "Heavy", weightScore: 4, launch: 2015, updated: "2026-04", status: "Active" },
+			{ id: 32, name: "Rider", url: "https://www.jetbrains.com/rider/", type: ["IDE", "Code Editor"], license: "Proprietary", os: ["Win", "Mac", "Linux"], layout: "Highly customizable dock", syntax: "Built-in", gui: "Java Swing", plugins: "Rich", weightLabel: "Heavy", weightScore: 4, launch: 2017, updated: "2026-04", status: "Active" },
+			{ id: 33, name: "PyCharm", url: "https://www.jetbrains.com/pycharm/", type: ["IDE", "Code Editor"], license: "Proprietary / Open (CE)", os: ["Win", "Mac", "Linux"], layout: "Highly customizable dock", syntax: "Built-in", gui: "Java Swing", plugins: "Rich", weightLabel: "Heavy", weightScore: 4, launch: 2010, updated: "2026-04", status: "Active" },
+			{ id: 34, name: "NetBeans", url: "https://netbeans.apache.org/", type: ["IDE", "Code Editor"], license: "Open Source", os: ["Win", "Mac", "Linux"], layout: "Dockable panels", syntax: "Built-in", gui: "Java Swing", plugins: "Rich", weightLabel: "Heavy", weightScore: 4, launch: 1997, updated: "2026-03", status: "Active" },
+			{ id: 35, name: "Lapce", url: "https://lapce.dev/", type: ["Code Editor", "Text Editor"], license: "Open Source", os: ["Win", "Mac", "Linux"], layout: "Split panes", syntax: "Built-in", gui: "WGPU (Rust)", plugins: "Growing", weightLabel: "Very Light", weightScore: 1, launch: 2022, updated: "2026-04", status: "Active" },
+			{ id: 36, name: "Pulsar", url: "https://pulsar-edit.dev/", type: ["Code Editor", "Text Editor"], license: "Open Source", os: ["Win", "Mac", "Linux"], layout: "Split panes", syntax: "Built-in", gui: "Electron", plugins: "Rich (Atom)", weightLabel: "Medium", weightScore: 3, launch: 2022, updated: "2026-05", status: "Active" },
+			{ id: 37, name: "CotEditor", url: "https://coteditor.com/", type: ["Text Editor", "Code Editor"], license: "Open Source", os: ["Mac"], layout: "Standard toolbars", syntax: "Built-in", gui: "Native (Cocoa)", plugins: "Minimal", weightLabel: "Very Light", weightScore: 1, launch: 2004, updated: "2026-05", status: "Active" },
+			{ id: 38, name: "Lite XL", url: "https://lite-xl.com/", type: ["Text Editor", "Code Editor"], license: "Open Source", os: ["Win", "Mac", "Linux"], layout: "Split panes", syntax: "Built-in", gui: "Custom (C/Lua)", plugins: "Moderate", weightLabel: "Very Light", weightScore: 1, launch: 2020, updated: "2026-04", status: "Active" },
+
+			
+			
+			{ id: 42, name: "Kakoune", url: "https://kakoune.org/", type: ["Text Editor", "Code Editor"], license: "Open Source", os: ["Mac", "Linux"], layout: "Terminal splits", syntax: "Built-in", gui: "Terminal", plugins: "Moderate", weightLabel: "Very Light", weightScore: 1, launch: 2014, updated: "2025-12", status: "Active" },
+			{ id: 43, name: "LTeXt Studio", url: "https://www.texstudio.org/", type: ["LaTeX Editor", "Text Editor"], license: "Open Source", os: ["Win", "Mac", "Linux"], layout: "Split Code/PDF", syntax: "Built-in", gui: "Qt", plugins: "Minimal", weightLabel: "Light", weightScore: 2, launch: 2009, updated: "2026-04", status: "Active" },
+
+			{ id: 45, name: "BBEdit", url: "https://www.barebones.com/products/bbedit/", type: ["Text Editor", "Code Editor"], license: "Proprietary (Free tier)", os: ["Mac"], layout: "Standard toolbars", syntax: "Built-in", gui: "Native (Cocoa)", plugins: "Moderate", weightLabel: "Light", weightScore: 2, launch: 1992, updated: "2026-05", status: "Active" }, 		
+			{ id: 46, name: "Brackets", url: "https://brackets.io/", type: ["Code Editor", "Text Editor"], license: "Open Source", os: ["Win", "Mac", "Linux"], layout: "Split panes", syntax: "Built-in", gui: "Electron", plugins: "Moderate", weightLabel: "Light", weightScore: 2, launch: 2014, updated: "2023-06", status: "Halted" },
+            
+            { id: 48, name: "RStudio", url: "https://posit.co/products/open-source/rstudio/", type: ["IDE", "Code Editor"], license: "Open Source", os: ["Win", "Mac", "Linux"], layout: "Multi-pane fixed", syntax: "Built-in", gui: "Qt", plugins: "Moderate", weightLabel: "Medium", weightScore: 3, launch: 2011, updated: "2026-04", status: "Active" },
+            { id: 49, name: "Spyder", url: "https://www.spyder-ide.org/", type: ["IDE", "Code Editor"], license: "Open Source", os: ["Win", "Mac", "Linux"], layout: "Multi-pane dockable", syntax: "Built-in", gui: "Qt", plugins: "Moderate", weightLabel: "Medium", weightScore: 3, launch: 2009, updated: "2026-05", status: "Active" },
+            { id: 50, name: "Thonny", url: "https://thonny.org/", type: ["IDE", "Code Editor"], license: "Open Source", os: ["Win", "Mac", "Linux"], layout: "Simple panels", syntax: "Built-in", gui: "Tk", plugins: "Minimal", weightLabel: "Very Light", weightScore: 1, launch: 2015, updated: "2026-02", status: "Active" },
+            { id: 51, name: "Gedit", url: "https://gedit-technology.net/", type: ["Text Editor", "Code Editor"], license: "Open Source", os: ["Linux", "Win", "Mac"], layout: "Tabbed", syntax: "Built-in", gui: "GTK", plugins: "Moderate", weightLabel: "Very Light", weightScore: 1, launch: 2000, updated: "2026-02", status: "Active" },
+            { id: 52, name: "Mousepad", url: "https://github.com/codebrainz/mousepad", type: ["Text Editor"], license: "Open Source", os: ["Linux"], layout: "Tabbed", syntax: "Built-in", gui: "GTK", plugins: "None", weightLabel: "Very Light", weightScore: 1, launch: 2006, updated: "2025-11", status: "Active" },
+            { id: 53, name: "Pluma", url: "https://github.com/mate-desktop/pluma", type: ["Text Editor"], license: "Open Source", os: ["Linux"], layout: "Tabbed", syntax: "Built-in", gui: "GTK", plugins: "Moderate", weightLabel: "Very Light", weightScore: 1, launch: 2011, updated: "2025-12", status: "Active" },
+            { id: 54, name: "FeatherPad", url: "https://github.com/tsujan/FeatherPad", type: ["Text Editor"], license: "Open Source", os: ["Linux", "Mac"], layout: "Tabbed", syntax: "Built-in", gui: "Qt", plugins: "None", weightLabel: "Very Light", weightScore: 1, launch: 2015, updated: "2026-01", status: "Active" },
+            { id: 55, name: "Ghostwriter", url: "https://ghostwriter.kde.org/", type: ["Markdown Editor", "Text Editor"], license: "Open Source", os: ["Win", "Linux"], layout: "Split Code/Preview", syntax: "Built-in", gui: "Qt (KDE)", plugins: "None", weightLabel: "Very Light", weightScore: 1, launch: 2014, updated: "2026-03", status: "Active" },
+
+          
+
+            { id: 59, name: "Focuswriter", url: "https://gottcode.org/focuswriter/", type: ["Word Processor", "Text Editor"], license: "Open Source", os: ["Win", "Mac", "Linux"], layout: "Fullscreen minimal", syntax: "None", gui: "Qt", plugins: "None", weightLabel: "Very Light", weightScore: 1, launch: 2008, updated: "2025-10", status: "Active" },
+            
+            
+            { id: 62, name: "Notion", url: "https://www.notion.so/", type: ["Word Processor", "Markdown Editor", "Collaborative Editor"], license: "Proprietary (Free tier)", os: ["Win", "Mac", "Web"], layout: "Sidebar / Block editor", syntax: "Built-in", gui: "Electron / Web", plugins: "Moderate", weightLabel: "Medium", weightScore: 3, launch: 2016, updated: "2026-06", status: "Active" },
+            
+
+            { id: 65, name: "Cryptpad", url: "https://cryptpad.fr/", type: ["Word Processor", "Collaborative Editor"], license: "Open Source", os: ["Web"], layout: "Minimal toolbar", syntax: "None", gui: "Web", plugins: "None", weightLabel: "Light", weightScore: 2, launch: 2015, updated: "2026-05", status: "Active" },           
+                    ];
+
+        // Table Configuration
+        const columns = [
+            { key: 'name', 			label: 'App Name', 				sortable: true, filterable: false,		style: "width: 8%;" },
+            { key: 'url', 			label: 'Website (URL)', 		sortable: true, filterable: false,		style: "width: 10%;" },
+            { key: 'type', 			label: 'Type', 					sortable: true, filterable: true,		style: "width: 12%;" },
+            { key: 'license', 		label: 'License', 				sortable: true, filterable: true,		style: "width: 10%;" },
+            { key: 'os', 			label: 'OS', 					sortable: true, filterable: true,		style: "width: 6%;" },
+            { key: 'syntax', 		label: 'Syntax', 				sortable: true, filterable: true,		style: "width: 4%;" },
+            { key: 'gui', 			label: 'GUI Framework', 		sortable: true, filterable: true,		style: "width: 8%;" },
+            { key: 'layout', 		label: 'Layout Flexibility', 	sortable: true, filterable: true,		style: "width: 10%;" },
+            { key: 'plugins', 		label: 'Ecosystem', 			sortable: true, filterable: true,		style: "width: 8%;" },
+            { key: 'weightScore', 	label: 'Load', 					sortable: true, filterable: true,		style: "width: 5%;" },
+            { key: 'launch', 		label: 'Launch', 				sortable: true, filterable: true,		style: "width: 3%;" },
+            { key: 'updated', 		label: 'Update', 				sortable: true, filterable: true,		style: "width: 3%;" },
+            { key: 'status', 		label: 'Status', 				sortable: true, filterable: true,		style: "width: 4%;" }
+        ];
+
+        let currentSort = { key: 'name', asc: true };
+        
+        // Filter state storage
+        let activeFilters = {}; 
+
+        // Helper to retrieve all unique filterable values across the whole toolsData
+        const getUniqueColumnValues = (key) => {
+            let values = new Set();
+            toolsData.forEach(item => {
+                getFilterTokens(item, key).forEach(t => values.add(t));
+            });
+            let sortedVals = Array.from(values).sort();
+            if (key === 'weightScore') {
+                 const order = ["Very Light", "Light", "Medium", "Heavy"];
+                 sortedVals.sort((a,b) => order.indexOf(a) - order.indexOf(b));
+            }
+            return sortedVals;
+        };
+
+        // Filter Logic Extraction
+        const getFilterTokens = (item, key) => {
+            if (key === 'type') return item.type; // already an array
+            if (key === 'os') return item.os;     // already an array
+            if (key === 'license') return item.license.includes('Open') ? ['Open Source'] : ['Proprietary'];
+            if (key === 'weightScore') return [item.weightLabel];
+            if (key === 'launch') return [item.launch.toString()];
+            if (key === 'updated') return [item.updated];
+            return [String(item[key])];
+        };
+
+        // Badge Class Selector
+        const getBadgeClass = (val, type) => {
+            let base = "badge ";
+            if (type === 'weight') {
+                if (val === 1) return base + 'bg-green';
+                if (val === 2) return base + 'bg-emerald';
+                if (val === 3) return base + 'bg-yellow';
+                return base + 'bg-red';
+            }
+            if (type === 'status') {
+                if (val === 'Active') return base + 'bg-blue';
+                return base + 'bg-gray';
+            }
+            if (type === 'license') {
+                if (val.includes('Open')) return base + 'bg-teal';
+                return base + 'bg-purple';
+            }
+            if (type === 'syntax') {
+                if (val === 'Built-in') return base + 'bg-green';
+                return base + 'bg-red';
+            }
+            // General multi-type label styling
+            if (type === 'type') {
+                if (val === 'IDE') return base + 'bg-purple';
+                if (val === 'Code Editor') return base + 'bg-indigo';
+                if (val === 'Text Editor') return base + 'bg-teal';
+                if (val === 'Word Processor') return base + 'bg-blue';
+                return base + 'bg-gray';
+            }
+            return base + 'bg-gray';
+        };
+
+        // Render OS badges
+        const getOSBadgesHTML = (osArray) => {
+            return osArray.map(os => {
+                let badgeClass = 'badge-mac'; // fallback
+                if (os.includes('Win')) badgeClass = 'badge-win';
+                if (os.includes('Linux')) badgeClass = 'badge-linux';
+                if (os.includes('Web')) badgeClass = 'badge-web';
+                return `<span class="badge ${badgeClass}">${os}</span>`;
+            }).join(' ');
+        }
+
+        // Icon SVGs
+        const renderSortIcon = () => `
+            <svg class="icon-btn sort-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+        `;
+        const renderFilterIcon = (isActive) => `
+            <svg class="icon-btn filter-icon ${isActive ? 'active' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
+            </svg>
+        `;
+
+        // Render Headers
+        function renderHeaders() {
+            const tr = document.getElementById('table-head');
+            tr.innerHTML = columns.map(col => {
+                let sortClass = '';
+                if (currentSort.key === col.key) {
+                    sortClass = currentSort.asc ? 'sorted-asc' : 'sorted-desc';
+                }
+                
+                // Active status icon matches if there's any active filter applied (meaning less than total unique options are checked)
+                const hasActiveFilter = activeFilters[col.key] && activeFilters[col.key].length < getUniqueColumnValues(col.key).length;
+                const style = col.style;
+                console.log(style);
+
+                return `
+                    <th class="${col.sortable ? 'sortable' : ''} ${sortClass}" style=\"${style}\">
+                        <div class="sort-header-content">
+                            <div class="header-label" onclick="handleSort('${col.key}')">
+                                ${col.label}
+                                ${col.sortable ? renderSortIcon() : ''}
+                            </div>
+                            ${col.filterable ? `<div onclick="openFilterMenu(event, '${col.key}')">${renderFilterIcon(hasActiveFilter)}</div>` : ''}
+                        </div>
+                    </th>
+                `;
+            }).join('');
+        }
+
+        // Render Rows
+        function renderRows() {
+            const tbody = document.getElementById('table-body');
+            
+            // 1. Filter Data
+            let processedData = toolsData.filter(item => {
+                for (let key in activeFilters) {
+                    if (activeFilters[key]) {
+                        let itemTokens = getFilterTokens(item, key);
+                        // Row must share at least one value with checked options list
+                        let hasMatch = itemTokens.some(t => activeFilters[key].includes(t));
+                        if (!hasMatch) return false;
+                    }
+                }
+                return true;
+            });
+
+            // 2. Sort Data
+            processedData.sort((a, b) => {
+                let valA = a[currentSort.key];
+                let valB = b[currentSort.key];
+                
+                if (Array.isArray(valA)) valA = valA.join(', ');
+                if (Array.isArray(valB)) valB = valB.join(', ');
+                
+                if (typeof valA === 'string') valA = valA.toLowerCase();
+                if (typeof valB === 'string') valB = valB.toLowerCase();
+
+                if (valA < valB) return currentSort.asc ? -1 : 1;
+                if (valA > valB) return currentSort.asc ? 1 : -1;
+                return 0;
+            });
+
+            // 3. Mount HTML
+            tbody.innerHTML = processedData.map(tool => `
+                <tr>
+                    <td class="app-name">${tool.name}</td>
+                    <td class="url-cell">
+                        <a href="${tool.url}" target="_blank" rel="noopener noreferrer" title="${tool.url}">
+                            ${tool.url.replace(/^https?:\/\//, '')}
+                        </a>
+                    </td>
+                    <td>
+                        <div class="badge-container">
+                            ${tool.type.map(t => `<span class="${getBadgeClass(t, 'type')}">${t}</span>`).join('')}
+                        </div>
+                    </td>
+                    <td><span class="${getBadgeClass(tool.license, 'license')}">${tool.license}</span></td>
+                    <td>
+                        <div class="badge-container">
+                            ${getOSBadgesHTML(tool.os)}
+                        </div>
+                    </td>
+                    <td><span class="${getBadgeClass(tool.syntax, 'syntax')}">${tool.syntax}</span></td>
+                    <td>${tool.gui}</td>
+                    <td>${tool.layout}</td>
+                    <td>${tool.plugins}</td>
+                    <td><span class="${getBadgeClass(tool.weightScore, 'weight')}">${tool.weightLabel}</span></td>
+                    <td class="font-mono">${tool.launch}</td>
+                    <td class="font-mono">${tool.updated}</td>
+                    <td><span class="${getBadgeClass(tool.status, 'status')}">${tool.status}</span></td>
+                </tr>
+            `).join('');
+
+            if(processedData.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="${columns.length}" style="text-align: center; padding: 24px; color: #6b7280;">No tools match the selected filters.</td></tr>`;
+            }
+        }
+
+        // Action Handlers
+        window.handleSort = function(key) {
+            if (currentSort.key === key) {
+                currentSort.asc = !currentSort.asc;
+            } else {
+                currentSort.key = key;
+                currentSort.asc = true;
+            }
+            renderHeaders();
+            renderRows();
+        };
+
+        // Filter Menu Logic
+        window.openFilterMenu = function(event, key) {
+            event.stopPropagation();
+            closeFilterMenu();
+            
+            const rect = event.currentTarget.getBoundingClientRect();
+            const panel = document.createElement('div');
+            panel.className = 'filter-panel';
+            panel.id = 'active-filter-panel';
+            
+            // Auto position right underneath the header button
+            panel.style.top = (rect.bottom + window.scrollY + 5) + 'px';
+            panel.style.left = (rect.left + window.scrollX - 100) + 'px'; 
+            
+            // Collect Unique Values
+            let values = getUniqueColumnValues(key);
+            const colName = columns.find(c => c.key === key).label;
+            
+            // Build filter panel header and action links (All/None control)
+            let html = `
+                <div class="filter-panel-header">
+                    <span>${colName}</span>
+                    <div class="filter-actions">
+                        <span class="filter-action-link" onclick="toggleAllFilters('${key}', true)">All</span>
+                        <span class="filter-action-link" onclick="toggleAllFilters('${key}', false)">None</span>
+                    </div>
+                </div>
+            `;
+            
+            values.forEach(v => {
+                // Whitelist: defaults to checked if the filter key was never defined yet
+                const isChecked = !activeFilters[key] || activeFilters[key].includes(v);
+                const checkedAttr = isChecked ? 'checked' : '';
+                html += `
+                    <label class="filter-label">
+                        <input type="checkbox" value="${v}" ${checkedAttr} onchange="updateFilter('${key}', this.value, this.checked)"> 
+                        ${v}
+                    </label>
+                `;
+            });
+            
+            panel.innerHTML = html;
+            document.body.appendChild(panel);
+            
+            // Prevent panel clicks from bubbling and closing the menu
+            panel.addEventListener('click', e => e.stopPropagation());
+        };
+
+        window.updateFilter = function(key, value, isChecked) {
+            const allValues = getUniqueColumnValues(key);
+            
+            // If the filter is uninitialized (which means all are checked implicitly), initialize it
+            if (!activeFilters[key]) {
+                activeFilters[key] = [...allValues];
+            }
+            
+            if (isChecked) {
+                if (!activeFilters[key].includes(value)) {
+                    activeFilters[key].push(value);
+                }
+            } else {
+                activeFilters[key] = activeFilters[key].filter(v => v !== value);
+            }
+            
+            // If everything is checked, clear filter array to keep it light
+            if (activeFilters[key].length === allValues.length) {
+                delete activeFilters[key];
+            }
+            
+            renderHeaders();
+            renderRows();
+        };
+
+        window.toggleAllFilters = function(key, checkAll) {
+            if (checkAll) {
+                // Checking all options resets any active whitelist filter on this column
+                delete activeFilters[key];
+            } else {
+                // Checking none means we initialize with an empty whitelist array (nothing will match)
+                activeFilters[key] = [];
+            }
+            
+            // Refresh checklist UI within the open panel
+            const checkboxes = document.querySelectorAll('#active-filter-panel input[type="checkbox"]');
+            checkboxes.forEach(cb => cb.checked = checkAll);
+            
+            renderHeaders();
+            renderRows();
+        };
+
+        window.closeFilterMenu = function() {
+            const panel = document.getElementById('active-filter-panel');
+            if (panel) panel.remove();
+        };
+
+        // Close menu if clicked anywhere else
+        window.addEventListener('click', () => {
+            closeFilterMenu();
+        });
+
+        // Initialize Application
+        renderHeaders();
+        renderRows();
+    </script>
+</body>
+</html>
